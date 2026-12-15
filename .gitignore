@@ -1,0 +1,9 @@
+token.txt
+.env
+datos.json
+practicas.html
+__pycache__/
+*.pyc
+*.zip
+venv/
+.venv/
