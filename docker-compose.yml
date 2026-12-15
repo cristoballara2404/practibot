@@ -9,5 +9,6 @@ services:
     command: ["python", "-u", "bot.py"]
     environment:
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     restart: unless-stopped
     profiles: ["bot"]
