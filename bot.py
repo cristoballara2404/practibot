@@ -13,6 +13,7 @@ import requests
 
 import buscador_practicas as b
 import detalle as d
+import ia
 
 ARCHIVO_TOKEN = Path(__file__).with_name("token.txt")
 ARCHIVO_DATOS = Path(__file__).with_name("datos.json")
@@ -182,9 +183,26 @@ def ver_detalle(chat, url, msg=None, volver=None):
     guardada = any(g["url"] == url for g in datos["guardadas"].get(str(chat), []))
     botones = [[{"text": "Ver original y postular", "url": url}],
                [boton("Quitar de guardadas" if guardada else "Guardar", f"g:{codigo}")]]
+    if ia.disponible() and not error:
+        botones.insert(1, [boton("Resumir con IA", f"ia:{codigo}")])
     if volver:
-        botones[1].append(boton("Volver", volver))
+        botones[-1].append(boton("Volver", volver))
     enviar(chat, texto, botones, msg)
+
+
+def resumir_ia(chat, url):
+    titulo, campos, descripcion, error = d.leer(url)
+    if error:
+        enviar(chat, e(error))
+        return
+    api("sendChatAction", chat_id=chat, action="typing")
+    try:
+        texto = ia.resumir(url, titulo, campos, descripcion)
+    except RuntimeError as ex:
+        enviar(chat, e(str(ex)))
+        return
+    enviar(chat, f"<b>Resumen IA: {e(str(titulo)[:150])}</b>\n\n{e(texto[:3500])}",
+           [[{"text": "Ver original y postular", "url": url}]])
 
 
 def alternar_guardada(chat, url):
@@ -319,10 +337,13 @@ def comando(chat, texto):
 def pulsar(q):
     chat, msg = q["message"]["chat"]["id"], q["message"]["message_id"]
     tipo, *resto = q["data"].split(":")
-    if tipo in ("g", "o"):  # funcionan aunque el bot se haya reiniciado
+    if tipo in ("g", "o", "ia"):  # funcionan aunque el bot se haya reiniciado
         url = datos["urls"].get(resto[0])
         if not url:
             api("answerCallbackQuery", callback_query_id=q["id"], text="Esa oferta ya no está disponible.")
+        elif tipo == "ia":
+            api("answerCallbackQuery", callback_query_id=q["id"], text="Resumiendo con IA…")
+            threading.Thread(target=resumir_ia, args=(chat, url), daemon=True).start()
         elif tipo == "g":
             api("answerCallbackQuery", callback_query_id=q["id"], text=alternar_guardada(chat, url))
         else:
