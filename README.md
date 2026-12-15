@@ -4,10 +4,16 @@ Bot de Telegram (y página web local) que busca ofertas de **práctica profesion
 
 ## Qué hace
 - Escribes tu carrera (ej. `informatica`) y te muestra las ofertas encontradas, paginadas de a 6.
-- Detalle de cada oferta con un toque.
-- **Filtros**: modalidad, ubicación, remuneración, tipo y portal.
+- **Detalle** de cada oferta con un toque: empresa, ubicación, fechas de publicación y cierre, duración, jornada, modalidad, gratificación y descripción.
+- **Link directo** a la oferta original para postular, y botón para guardarla.
+- **Filtros**: modalidad, ubicación, remuneración, tipo, portal y palabra o empresa.
 - **/avisos `carrera`**: revisa cada 6 horas y te avisa de ofertas nuevas.
 - **/guardadas**: tus ofertas guardadas. **/cancelar**: detiene los avisos.
+
+## Capturas
+| Búsqueda | Detalle de la oferta | Filtros |
+|---|---|---|
+| ![Búsqueda](docs/busqueda.png) | ![Detalle](docs/detalle.png) | ![Filtros](docs/filtros.png) |
 
 ## Fuentes
 Chiletrabajos, Computrabajo y GetOnBoard (API), además de enlaces de búsqueda a FirstJob, LinkedIn, Indeed, Laborum, Jooble, Acciontrabajo y Trabajando.
