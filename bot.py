@@ -140,7 +140,12 @@ def mostrar(chat, inicio=0, msg=None):
     if activos:
         fila.append(boton("Limpiar filtros", f"x:{sid}"))
     botones += [fila, [boton("Avisarme de ofertas nuevas", f"a:{sid}")]]
+    ocultas = len(estado.get("ocultas", []))
+    if ocultas:
+        botones.append([boton(f"Mostrar las {ocultas} ocultas por la IA", f"i:{sid}")])
     cabecera = f"{len(lista)} de {len(estado['ofertas'])} ofertas para {e(estado['carrera'])}."
+    if ocultas:
+        cabecera += f"\nLa IA ocultó {ocultas} que no parecen de tu carrera."
     if activos:
         cabecera += "\n" + resumen(activos)
     pie = "Toca un número para ver los detalles." if pagina else "No hay ofertas con esos filtros."
@@ -237,7 +242,7 @@ def obtener(carrera):
     for aviso in avisos:
         print("Aviso -", aviso)
     d.agregar_datos(ofertas)
-    return d.limpiar(ofertas)
+    return ia.filtrar_carrera(carrera, d.limpiar(ofertas))  # (relacionadas, ocultas por la IA)
 
 
 def buscar(chat, carrera):
@@ -247,8 +252,8 @@ def buscar(chat, carrera):
     estado = {"momento": time.time(), "ofertas": [], "id": 0, "carrera": carrera, "activos": {}}
     chats[chat] = estado
     enviar(chat, f"Buscando prácticas de {e(carrera)}…")
-    ofertas = obtener(carrera)
-    estado.update(ofertas=ofertas, id=int(time.time()))
+    ofertas, ocultas = obtener(carrera)
+    estado.update(ofertas=ofertas, ocultas=ocultas, id=int(time.time()))
     if ofertas:
         mostrar(chat)
     else:
@@ -262,7 +267,7 @@ def vistas_de(ofertas):
 
 def suscribir(chat, carrera, ofertas=None):
     if ofertas is None:
-        ofertas = obtener(carrera)
+        ofertas = sum(obtener(carrera), [])
     with candado:
         datos["avisos"][str(chat)] = {"carrera": carrera, "vistas": vistas_de(ofertas), "revisado": time.time()}
         guardar_datos()
@@ -277,7 +282,7 @@ def revisar_avisos():
     for chat, aviso in pendientes:
         carrera = aviso["carrera"]
         if carrera not in encontradas:
-            encontradas[carrera] = obtener(carrera)
+            encontradas[carrera] = obtener(carrera)[0]
         vistas = set(aviso["vistas"])
         nuevas = [o for o in encontradas[carrera] if o["url"] not in vistas and d.clave(o) not in vistas]
         try:
@@ -381,7 +386,11 @@ def pulsar(q):
         estado["espera_palabra"] = True
         enviar(chat, "Escribe la palabra o empresa que quieres buscar dentro de estos resultados.", msg=msg)
     elif tipo == "a":
-        suscribir(chat, estado["carrera"], estado["ofertas"])
+        suscribir(chat, estado["carrera"], estado["ofertas"] + estado.get("ocultas", []))
+    elif tipo == "i":  # volver a incluir lo que la IA ocultó
+        estado["ofertas"] += estado.get("ocultas", [])
+        estado["ocultas"] = []
+        mostrar(chat, 0, msg)
 
 
 def atender(update):
