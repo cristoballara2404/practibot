@@ -13,6 +13,7 @@ El bot se ejecuta en una VM Ubuntu de **Oracle Cloud**, con Python y `systemd`, 
 - Guardar ofertas y consultarlas con `/guardadas`.
 - Avisos de nuevas ofertas por carrera, con revisión aproximadamente cada **6 horas** mientras el bot está activo.
 - Botón **Resumir con IA**: requisitos clave, condiciones, consejos para el CV y datos importantes o faltantes.
+- **Filtro por carrera con IA**: tras cada búsqueda, Gemini revisa los títulos en una sola consulta y oculta las prácticas que claramente no corresponden a la carrera. El bot indica cuántas ocultó y permite volver a mostrarlas con un botón. Si la IA no está configurada o falla, se muestran todas.
 
 ## Uso en Telegram
 
@@ -64,7 +65,8 @@ app.py + estilo.py ofrecen una interfaz web local independiente.
 | `bot.py` | API HTTP de Telegram con long polling, búsqueda, botones, filtros, guardadas y avisos |
 | `buscador_practicas.py` | Consulta fuentes en paralelo, normaliza resultados y detecta prácticas |
 | `detalle.py` | Extrae los detalles de las ofertas |
-| `ia.py` | Llama a Gemini, aplica un prompt estructurado y guarda resúmenes en memoria por URL |
+| `ia.py` | Llama a Gemini: resume ofertas (en memoria por URL) y filtra resultados según la carrera (`filtrar_carrera`) |
+| `prueba_filtro.py` | Prueba el filtro por carrera con respuestas simuladas de Gemini, incluidos los casos de error |
 | `app.py`, `estilo.py` | Interfaz web local |
 | `datos.json` | Datos operativos locales; no se versiona |
 | `diagnostico.py`, `probar_firstjob.py` | Diagnóstico manual de fuentes, no una suite automatizada de pruebas |
